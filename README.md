@@ -19,6 +19,9 @@ Pull Requests are welcome to add in additional internet eras, jokes, or deceivin
 Everything lives in a single file: **`index.html`** — HTML, CSS, and all JavaScript together, no build step required.  
 The only dependency is `playwright` (a dev dependency used by `preview.js` for screenshot validation).
 
+Run the memory-game regression checks with `node --test tests/memory-match.test.js`.
+They use system Chromium/Chrome, or the executable specified by `CHROMIUM_PATH`.
+
 ### Key Concepts
 
 **Eras** are the visual and tonal themes of the popups, modeled after real periods of internet history.  

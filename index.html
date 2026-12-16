@@ -1705,13 +1705,13 @@
             box-shadow: 0 0 10px rgba(0, 200, 0, 0.40);
         }
         @keyframes memoryWrong {
-            0%, 100% { transform: rotateY(180deg) translateX(0); }
-            25%       { transform: rotateY(180deg) translateX(-5px); }
-            75%       { transform: rotateY(180deg) translateX(5px); }
+            0%, 100% { transform: translateX(0); }
+            25%       { transform: translateX(-5px); }
+            75%       { transform: translateX(5px); }
         }
-        .memory-card.memory-wrong .memory-card-inner {
+        .memory-card.memory-wrong {
             animation: memoryWrong 0.4s ease;
-            filter: drop-shadow(0 0 6px rgba(255, 50, 50, 0.85));
+            box-shadow: 0 0 6px rgba(255, 50, 50, 0.85);
         }
     </style>
 </head>
@@ -6371,45 +6371,48 @@
 
                     if (flippedCards.length < 2) return;
 
-                    // Two cards are now face-up — evaluate the pair
+                    // Lock input while the second card finishes its 0.35s flip.
                     isLocked = true;
                     const first = flippedCards[0];
                     const second = flippedCards[1];
 
-                    if (first.data.id === second.data.id) {
-                        // Match!
-                        matchedPairs++;
-                        first.el.classList.add('matched');
-                        second.el.classList.add('matched');
-                        flippedCards = [];
-                        isLocked = false;
-                        updateInfo();
-                        if (matchedPairs >= PAIRS_COUNT) {
-                            titleBar.textContent = theme.winMsg;
-                            setTimeout(function() { adClosed(popup, WIN_SCORE); }, 600);
-                        }
-                    } else {
-                        // Mismatch — shake and flip back
-                        mismatches++;
-                        updateInfo();
-                        first.el.classList.add('memory-wrong');
-                        second.el.classList.add('memory-wrong');
-                        setTimeout(function() {
-                            first.el.classList.remove('flipped', 'memory-wrong');
-                            second.el.classList.remove('flipped', 'memory-wrong');
+                    setTimeout(function() {
+                        if (first.data.id === second.data.id) {
+                            // Match!
+                            matchedPairs++;
+                            first.el.classList.add('matched');
+                            second.el.classList.add('matched');
                             flippedCards = [];
                             isLocked = false;
-                            if (mismatches >= MAX_ALLOWED_MISMATCHES) {
-                                // Fail — reveal all remaining cards then game over
-                                titleBar.textContent = theme.loseMsg;
-                                titleBar.style.color = '#ff4444';
-                                grid.querySelectorAll('.memory-card:not(.matched)').forEach(function(c) {
-                                    c.classList.add('flipped');
-                                });
-                                setTimeout(function() { endGame(); }, 900);
+                            updateInfo();
+                            if (matchedPairs >= PAIRS_COUNT) {
+                                titleBar.textContent = theme.winMsg;
+                                setTimeout(function() { adClosed(popup, WIN_SCORE); }, 600);
                             }
-                        }, 900);
-                    }
+                        } else {
+                            // Mismatch — shake and flip back
+                            mismatches++;
+                            updateInfo();
+                            first.el.classList.add('memory-wrong');
+                            second.el.classList.add('memory-wrong');
+                            setTimeout(function() {
+                                first.el.classList.remove('flipped', 'memory-wrong');
+                                second.el.classList.remove('flipped', 'memory-wrong');
+                                flippedCards = [];
+                                if (mismatches >= MAX_ALLOWED_MISMATCHES) {
+                                    // Fail — reveal all remaining cards then game over
+                                    titleBar.textContent = theme.loseMsg;
+                                    titleBar.style.color = '#ff4444';
+                                    grid.querySelectorAll('.memory-card:not(.matched)').forEach(function(c) {
+                                        c.classList.add('flipped');
+                                    });
+                                    setTimeout(function() { endGame(); }, 900);
+                                } else {
+                                    isLocked = false;
+                                }
+                            }, 900);
+                        }
+                    }, 350);
                 });
 
                 grid.appendChild(cardEl);
