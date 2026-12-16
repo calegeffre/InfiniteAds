@@ -90,7 +90,8 @@ function printList() {
     [
         'simpleX', 'disabledX', 'movingX', 'fakeX', 'multipleX',
         'keyboardTab', 'puzzle', 'holdX', 'doubleClick', 'typeX',
-        'declineBtn', 'endlessScroll', 'aiPicker', 'simonSays'
+        'declineBtn', 'endlessScroll', 'aiPicker', 'simonSays',
+        'riddleChoice', 'riddlePowerUp'
     ].forEach(k => console.log('  ' + k));
     console.log('\nExamples:');
     console.log('  node preview.js earlyWeb');

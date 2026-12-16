@@ -19,7 +19,7 @@ Pull Requests are welcome to add in additional internet eras, jokes, or deceivin
 Everything lives in a single file: **`index.html`** — HTML, CSS, and all JavaScript together, no build step required.  
 The only dependency is `playwright` (a dev dependency used by `preview.js` for screenshot validation).
 
-Run the memory-game regression checks with `node --test tests/memory-match.test.js`.
+Run the browser regression checks with `node --test tests/*.test.js`.
 They use system Chromium/Chrome, or the executable specified by `CHROMIUM_PATH`.
 
 ### Key Concepts
@@ -95,6 +95,7 @@ Full mini-games that must be completed to close the popup:
 | `luigisMansion` | Flashlight find-the-object game |
 | `marioKart` | Click-to-race mini-game |
 | `riddleChoice` | Answer the riddle with the correct emoji |
+| `riddlePowerUp` | Answer a labeled power-up riddle for 25 points (+15 bonus) |
 | `youtubeAd` | Wait (or skip) a YouTube-style video ad |
 | `adBlocker` | An ad blocker installs and wipes all current ads |
 | `bouncingX` | × bounces around; click it |
@@ -102,6 +103,13 @@ Full mini-games that must be completed to close the popup:
 | `rightClickX` | Right-click the × to close |
 | `simonSays` | Watch a color sequence, then repeat it |
 | `memoryMatch` | Flip cards to find all matching pairs |
+
+Regular riddles award 10 points and close only their own ad; power-up riddles
+also close only their own ad but award 25 points. Both draw from the era's
+existing riddles plus shared fire (🔥), clock (🕰️), and shadow (👤) riddles.
+Wrong answers still end the game. Virus ads never grant power-up rewards.
+The Windows crash-screen riddle uses two-emoji answers: 🔵💀 represents the
+Blue Screen of Death, alongside other color-and-symbol distractors.
 
 ---
 

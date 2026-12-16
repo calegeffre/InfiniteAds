@@ -1897,9 +1897,9 @@
                 ],
                 riddles: [
                     {
-                        text: '🖥️ WINDOWS RIDDLE<br>I am blue and full of dread.<br>When I appear, your work is gone forever.<br>I am the screen that stops all screens.<br><br>What color am I?',
-                        safeButtons: ['🔵'],
-                        trapButtons: ['🔴', '🟡', '🟢']
+                        text: '🖥️ WINDOWS RIDDLE<br>I replace your desktop when Windows hits a fatal error.<br>My chilly color brings no calm;<br>my name sounds like the end of the line.<br>A restart may bring your PC back to life.<br><br>Which emoji pair names this infamous crash screen?',
+                        safeButtons: ['🔵💀'],
+                        trapButtons: ['🔴🔥', '🟡⚡', '🟢👻']
                     }
                 ]
             },
@@ -2379,6 +2379,24 @@
         // BUTTON_PAIRS: accept/decline copy used by personality-style popups.
         // ERA_FAKE_BUTTONS: era-themed distraction button labels (do nothing).
 
+        const SHARED_RIDDLES = [
+            {
+                text: 'Feed me and I grow.<br>Give me water and I die.<br><br>What am I?',
+                safeButtons: ['🔥'],
+                trapButtons: ['🌱', '🐟', '🧊']
+            },
+            {
+                text: 'I have hands but cannot clap.<br>I have a face but cannot smile.<br><br>What am I?',
+                safeButtons: ['🕰️'],
+                trapButtons: ['👏', '🎭', '🤖']
+            },
+            {
+                text: 'I follow you in sunlight, but disappear in darkness.<br>I copy every move without a camera.<br><br>What am I?',
+                safeButtons: ['👤'],
+                trapButtons: ['🪞', '📷', '👻']
+            }
+        ];
+
         // Trap button templates - these appear on virus popups
         const TRAP_BUTTONS = [
             { text: 'Claim My Prize! 🎁', style: 'danger' },
@@ -2417,6 +2435,7 @@
             angryBird: '',
             minesweeper: '',
             riddleChoice: '',
+            riddlePowerUp: '',
             youtubeAd: '',
             adBlocker: '',
             bouncingX: '',
@@ -2445,6 +2464,7 @@
             luigisMansion: 'luigisMansion',    // Flashlight find-the-object game
             marioKart: 'marioKart',            // Click-to-race game
             riddleChoice: 'riddleChoice',      // Answer the riddle: pick the correct emoji
+            riddlePowerUp: 'riddlePowerUp',    // Solve a bonus riddle for 25 points
             youtubeAd: 'youtubeAd',            // YouTube-style video ad with skip countdown
             adBlocker: 'adBlocker',            // AdBlocker installs and wipes all current ads
             bouncingX: 'bouncingX',            // X bounces around the popup, must click it
@@ -2463,6 +2483,7 @@
             CLOSE_MECHANISMS.simonSays,
             CLOSE_MECHANISMS.memoryMatch,
             CLOSE_MECHANISMS.riddleChoice,
+            CLOSE_MECHANISMS.riddlePowerUp,
             CLOSE_MECHANISMS.bouncingX,
             CLOSE_MECHANISMS.spinX,
             CLOSE_MECHANISMS.rightClickX,
@@ -5357,12 +5378,10 @@
         }
 
         // RIDDLE CHOICE - No X; pick the correct emoji answer to close the ad
-        function createRiddleChoicePopup(era, adData, isVirus = false) {
-            // Use era-specific riddle if available, otherwise fall back to adData
-            const riddlePool = era.riddles;
-            const riddleData = riddlePool
-                ? riddlePool[Math.floor(Math.random() * riddlePool.length)]
-                : adData;
+        function createRiddleChoicePopup(era, adData, isVirus = false, isPowerUp = false) {
+            const riddlePool = [...(era.riddles || []), ...SHARED_RIDDLES];
+            const riddleData = riddlePool[Math.floor(Math.random() * riddlePool.length)];
+            const pointsEarned = isPowerUp ? 25 : 10;
 
             const popup = document.createElement('div');
             const eraClass = getEraClass(era);
@@ -5381,7 +5400,16 @@
 
             const content = document.createElement('div');
             content.className = 'popup-ad-content';
-            content.innerHTML = '<p>' + riddleData.text + '</p>';
+            if (isPowerUp && !isVirus) {
+                const reward = document.createElement('p');
+                reward.className = 'riddle-power-up-label';
+                reward.textContent = '⭐ POWER-UP: Correct answer earns 25 points (+15 bonus)!';
+                reward.style.fontWeight = 'bold';
+                content.appendChild(reward);
+            }
+            const question = document.createElement('p');
+            question.innerHTML = riddleData.text;
+            content.appendChild(question);
 
             if (isVirus) {
                 content.appendChild(createTrapButtons(popup, Math.random() > 0.5 ? 2 : 1));
@@ -5414,6 +5442,7 @@
                 btnGrid.style.gap = '10px';
                 btnGrid.style.marginTop = '15px';
 
+                let answered = false;
                 choices.forEach(function(choice) {
                     const btn = document.createElement('button');
                     btn.textContent = choice.emoji;
@@ -5432,8 +5461,10 @@
                         btn.style.transform = 'scale(1)';
                     });
                     btn.addEventListener('click', function() {
+                        if (answered) return;
+                        answered = true;
                         if (choice.isCorrect) {
-                            adClosed(popup, 10);
+                            adClosed(popup, pointsEarned);
                         } else {
                             virusClicked(popup);
                         }
@@ -6471,6 +6502,8 @@
                     return createMarioKartPopup(era, adData, isVirus);
                 case CLOSE_MECHANISMS.riddleChoice:
                     return createRiddleChoicePopup(era, adData, isVirus);
+                case CLOSE_MECHANISMS.riddlePowerUp:
+                    return createRiddleChoicePopup(era, adData, isVirus, true);
                 case CLOSE_MECHANISMS.youtubeAd:
                     return createYoutubeAdPopup(era, adData, isVirus);
                 case CLOSE_MECHANISMS.adBlocker:
